@@ -72,6 +72,7 @@ public static class TaskModuleParameterDefaults
             ["reception_send_clue"] = true,
             ["filename"] = string.Empty,
             ["plan_index"] = -1,
+            ["auto_advance_plan_index"] = true,
         };
     }
 
@@ -162,6 +163,8 @@ public sealed class InfrastParams
 
     public int PlanIndex { get; set; } = -1;
 
+    public bool AutoAdvancePlanIndex { get; set; } = true;
+
     public static InfrastParams FromJson(JsonObject? obj)
     {
         obj ??= TaskModuleParameterDefaults.CreateInfrastDefaults();
@@ -179,6 +182,7 @@ public sealed class InfrastParams
             ReceptionSendClue = ReadBool(obj, "reception_send_clue", true),
             Filename = ReadString(obj, "filename", string.Empty),
             PlanIndex = ReadInt(obj, "plan_index", -1),
+            AutoAdvancePlanIndex = ReadBool(obj, "auto_advance_plan_index", true),
         };
 
         if (obj["facility"] is JsonArray facilityArray)
@@ -227,6 +231,7 @@ public sealed class InfrastParams
             ["reception_send_clue"] = ReceptionSendClue,
             ["filename"] = Filename,
             ["plan_index"] = PlanIndex,
+            ["auto_advance_plan_index"] = AutoAdvancePlanIndex,
         };
     }
 

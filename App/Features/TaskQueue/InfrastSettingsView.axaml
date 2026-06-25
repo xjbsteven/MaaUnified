@@ -75,6 +75,10 @@
                 </controls:AppSelect.ItemTemplate>
               </controls:AppSelect>
             </controls:SettingsInlineRow>
+            <CheckBox Classes="app-checkbox"
+                      IsVisible="{Binding ShowAutoAdvancePlanSetting}"
+                      Content="{Binding Texts[Infrast.Plan.AutoAdvance]}"
+                      IsChecked="{Binding AutoAdvancePlanIndex}" />
             <Button Classes="app-button app-secondary"
                     Content="{Binding Texts[Infrast.Plan.Refresh]}"
                     Click="OnReloadPlansClick" />

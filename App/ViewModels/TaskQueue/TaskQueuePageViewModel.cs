@@ -5952,6 +5952,7 @@ public sealed class TaskQueuePageViewModel : PageViewModelBase
             case "TaskChainCompleted":
                 UpdateTaskStatus(taskIndex, taskChain, TaskQueueItemStatus.Success);
                 ClearRoguelikeCombatStateIfTaskCompleted(taskChain);
+                await TryAdvanceInfrastPlanIndexAsync(taskIndex, taskChain);
                 TrackAchievementsFromCallback(metadata, callback.MsgName);
                 AppendWpfCallbackLog(callback, metadata, taskIndex);
                 await RecordRuntimeStatusAsync(
@@ -6056,6 +6057,28 @@ public sealed class TaskQueuePageViewModel : PageViewModelBase
                     resolveSource: resolveSource);
                 break;
         }
+    }
+
+    private async Task TryAdvanceInfrastPlanIndexAsync(int? taskIndex, string? taskChain)
+    {
+        if (!string.Equals(TaskModuleTypes.Normalize(taskChain), TaskModuleTypes.Infrast, StringComparison.OrdinalIgnoreCase)
+            || !IsValidTaskIndex(taskIndex, Tasks.Count))
+        {
+            return;
+        }
+
+        var panel = TaskPanels.FirstOrDefault(candidate => candidate.TaskIndex == taskIndex);
+        if (panel?.ModuleViewModel is not InfrastModuleViewModel infrastModule)
+        {
+            return;
+        }
+
+        if (!infrastModule.TryAdvancePlanIndexOnCompleted())
+        {
+            return;
+        }
+
+        await infrastModule.FlushPendingChangesAsync();
     }
 
     private async Task UpdateMallDailyExecutionMarkerAsync(CallbackPayload payload, int? taskIndex)

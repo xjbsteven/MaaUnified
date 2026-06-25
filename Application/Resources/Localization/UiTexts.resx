@@ -1205,6 +1205,9 @@
   <data name="Infrast.Plan.Refresh" xml:space="preserve">
     <value>刷新计划</value>
   </data>
+  <data name="Infrast.Plan.AutoAdvance" xml:space="preserve">
+    <value>完成后自动切换到下个班次</value>
+  </data>
   <data name="Infrast.ReceptionBoard" xml:space="preserve">
     <value>会客室板子领取</value>
   </data>

@@ -1205,6 +1205,9 @@ Do not adjust the proxy multiplier setting in the game</value>
   <data name="Infrast.Plan.Refresh" xml:space="preserve">
     <value>Reload Plans</value>
   </data>
+  <data name="Infrast.Plan.AutoAdvance" xml:space="preserve">
+    <value>Auto switch to next plan after completion</value>
+  </data>
   <data name="Infrast.ReceptionBoard" xml:space="preserve">
     <value>Reception board</value>
   </data>

@@ -36,6 +36,7 @@ public sealed class InfrastModuleViewModel : TaskModuleSettingsViewModelBase
     private int _dormThresholdPercent = 30;
     private string _customFilePath = string.Empty;
     private int _selectedPlanIndex = -1;
+    private bool _autoAdvancePlanIndex = true;
     private PlanOption? _selectedPlan;
     private bool _continueTraining;
     private bool _dormTrustEnabled = true;
@@ -192,6 +193,21 @@ public sealed class InfrastModuleViewModel : TaskModuleSettingsViewModelBase
                 OnPropertyChanged(nameof(SelectedPlan));
             }
 
+            OnPropertyChanged(nameof(ShowAutoAdvancePlanSetting));
+            QueuePersist();
+        }
+    }
+
+    public bool AutoAdvancePlanIndex
+    {
+        get => _autoAdvancePlanIndex;
+        set
+        {
+            if (!SetProperty(ref _autoAdvancePlanIndex, value))
+            {
+                return;
+            }
+
             QueuePersist();
         }
     }
@@ -213,6 +229,7 @@ public sealed class InfrastModuleViewModel : TaskModuleSettingsViewModelBase
                 OnPropertyChanged(nameof(SelectedPlanIndex));
             }
 
+            OnPropertyChanged(nameof(ShowAutoAdvancePlanSetting));
             QueuePersist();
         }
     }
@@ -256,6 +273,8 @@ public sealed class InfrastModuleViewModel : TaskModuleSettingsViewModelBase
     public bool IsRotationMode => Mode == InfrastModeRotation;
 
     public bool ShowCustomModeSettings => IsCustomMode;
+
+    public bool ShowAutoAdvancePlanSetting => ShowCustomModeSettings && SelectedPlanIndex >= 0 && PlanOptions.Any(option => option.Index >= 0);
 
     public bool ShowRotationTip => IsRotationMode;
 
@@ -566,6 +585,7 @@ public sealed class InfrastModuleViewModel : TaskModuleSettingsViewModelBase
         DormThresholdPercent = Math.Clamp((int)Math.Round(model.Threshold * 100), 0, 100);
         CustomFilePath = model.Filename;
         SelectedPlanIndex = model.PlanIndex;
+        AutoAdvancePlanIndex = model.AutoAdvancePlanIndex;
         ContinueTraining = model.ContinueTraining;
         DormTrustEnabled = model.DormTrustEnabled;
         DormNotStationedEnabled = model.DormNotStationedEnabled;
@@ -600,9 +620,31 @@ public sealed class InfrastModuleViewModel : TaskModuleSettingsViewModelBase
             ReceptionSendClue = ReceptionSendClue,
             Filename = CustomFilePath,
             PlanIndex = SelectedPlanIndex,
+            AutoAdvancePlanIndex = AutoAdvancePlanIndex,
         };
 
         return model.ToJson();
+    }
+
+    internal bool TryAdvancePlanIndexOnCompleted()
+    {
+        if (!AutoAdvancePlanIndex || SelectedPlanIndex < 0)
+        {
+            return false;
+        }
+
+        var manualPlans = PlanOptions.Where(option => option.Index >= 0).ToList();
+        if (manualPlans.Count == 0)
+        {
+            return false;
+        }
+
+        var maxIndex = manualPlans.Max(option => option.Index);
+        var next = SelectedPlanIndex >= maxIndex
+            ? manualPlans.Min(option => option.Index)
+            : SelectedPlanIndex + 1;
+        SelectedPlanIndex = next;
+        return true;
     }
 
     private void OnTextsChanged(object? sender, PropertyChangedEventArgs e)
